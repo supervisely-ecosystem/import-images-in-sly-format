@@ -9,7 +9,7 @@ from typing import Callable, List
 
 import requests
 import sly_globals as g
-from safe_archive import extract_archive
+from safe_archive import extract_archive, guard_team_files_archives
 import supervisely as sly
 from supervisely.annotation.annotation import AnnotationJsonFields
 from supervisely.annotation.label import LabelJsonFields
@@ -23,6 +23,9 @@ from supervisely.io.fs import (
     silent_remove,
 )
 from tqdm import tqdm
+
+
+guard_team_files_archives()
 
 
 def update_progress(count, api: sly.Api, task_id: int, progress: sly.Progress) -> None:
