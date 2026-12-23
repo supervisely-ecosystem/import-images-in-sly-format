@@ -9,6 +9,7 @@ from typing import Callable, List
 
 import requests
 import sly_globals as g
+from safe_archive import extract_archive
 import supervisely as sly
 from supervisely.annotation.annotation import AnnotationJsonFields
 from supervisely.annotation.label import LabelJsonFields
@@ -279,7 +280,8 @@ def download_data(api: sly.Api, task_id: int, save_path: str) -> List[str]:
                 raise Exception(
                     "Downloaded file has unsupported extension. Read the app overview."
                 )
-            sly.fs.unpack_archive(save_archive_path, input_path)
+            extract_archive(save_archive_path, input_path)
+            sly.fs.remove_junk_from_dir(input_path)
             sly.logger.info(f"Unpacked archive {save_archive_path} to {input_path}.")
             silent_remove(save_archive_path)
 
@@ -303,8 +305,8 @@ def download_data(api: sly.Api, task_id: int, save_path: str) -> List[str]:
                 f"Downloaded file is not archive. Path: {save_archive_path}"
             )
         try:
-            sly.fs.unpack_archive(save_archive_path, input_path)
-            # TODO Detecting multi-part archives in the main archive and unpacking them
+            extract_archive(save_archive_path, input_path)
+            sly.fs.remove_junk_from_dir(input_path)
         except Exception as e:
             raise Exception(
                 f"Failed to read dataset archive file. Please try again. Error: {e}"
